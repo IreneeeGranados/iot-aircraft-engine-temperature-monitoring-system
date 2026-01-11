@@ -7,7 +7,7 @@
 cmake_minimum_required(VERSION 3.13.1)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
-project(project_temp LANGUAGES C)
+project(app LANGUAGES C)
 
 # Application sources
 target_sources(app PRIVATE
@@ -16,9 +16,11 @@ target_sources(app PRIVATE
     src/temperature_sensor.c
     src/random_offset.c
     src/led_matrix_driver.c
+    src/button_driver.c
+    src/ble_transport.c
 )
 
-# Header search path (for #include "speaker_driver.h" etc.)
+# Header search path 
 target_include_directories(app PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
