@@ -1,0 +1,23 @@
+/*
+ * nRF52840 DK Board Overlay for Temperature/Humidity BLE Broadcaster
+ * 
+ * NOTE: This configuration is for Renode simulation only. The physical
+ * nRF52840 DK board does not have this sensor.
+ */
+
+/ {
+	aliases {
+		temphum0 = &si7021;
+	};
+};
+
+&i2c0 {
+	compatible = "nordic,nrf-twi";
+	status = "okay";
+	
+	si7021: si7021@40 {
+		compatible = "silabs,si7006";
+		reg = <0x40>;
+		status = "okay";
+	};
+};
