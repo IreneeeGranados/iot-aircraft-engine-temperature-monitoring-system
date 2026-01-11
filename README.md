@@ -1,138 +1,222 @@
-# Zephyr Example Application
+# Micro:bit v2 – Zephyr Project Source Code Documentation
 
-<a href="https://github.com/zephyrproject-rtos/example-application/actions/workflows/build.yml?query=branch%3Amain">
-  <img src="https://github.com/zephyrproject-rtos/example-application/actions/workflows/build.yml/badge.svg?event=push">
-</a>
-<a href="https://github.com/zephyrproject-rtos/example-application/actions/workflows/docs.yml?query=branch%3Amain">
-  <img src="https://github.com/zephyrproject-rtos/example-application/actions/workflows/docs.yml/badge.svg?event=push">
-</a>
-<a href="https://zephyrproject-rtos.github.io/example-application">
-  <img alt="Documentation" src="https://img.shields.io/badge/documentation-3D578C?logo=sphinx&logoColor=white">
-</a>
-<a href="https://zephyrproject-rtos.github.io/example-application/doxygen">
-  <img alt="API Documentation" src="https://img.shields.io/badge/API-documentation-3D578C?logo=c&logoColor=white">
-</a>
+This document describes the purpose and usage of all `.c` and `.h` files located
+in the `app/src` and `app/include` directories.
 
-This repository contains a Zephyr example application. The main purpose of this
-repository is to serve as a reference on how to structure Zephyr-based
-applications. Some of the features demonstrated in this example are:
+The project follows a modular architecture where application logic, Bluetooth
+communication, and hardware drivers are clearly separated.
 
-- Basic [Zephyr application][app_dev] skeleton
-- [Zephyr workspace applications][workspace_app]
-- [Zephyr modules][modules]
-- [West T2 topology][west_t2]
-- [Custom boards][board_porting]
-- Custom [devicetree bindings][bindings]
-- Out-of-tree [drivers][drivers]
-- Out-of-tree libraries
-- Example CI configuration (using GitHub Actions)
-- Custom [west extension][west_ext]
-- Custom [Zephyr runner][runner_ext]
-- Doxygen and Sphinx documentation boilerplate
+---
 
-This repository is versioned together with the [Zephyr main tree][zephyr]. This
-means that every time that Zephyr is tagged, this repository is tagged as well
-with the same version number, and the [manifest](west.yml) entry for `zephyr`
-will point to the corresponding Zephyr tag. For example, the `example-application`
-v2.6.0 will point to Zephyr v2.6.0. Note that the `main` branch always
-points to the development branch of Zephyr, also `main`.
+## Directory Overview
 
-[app_dev]: https://docs.zephyrproject.org/latest/develop/application/index.html
-[workspace_app]: https://docs.zephyrproject.org/latest/develop/application/index.html#zephyr-workspace-app
-[modules]: https://docs.zephyrproject.org/latest/develop/modules.html
-[west_t2]: https://docs.zephyrproject.org/latest/develop/west/workspaces.html#west-t2
-[board_porting]: https://docs.zephyrproject.org/latest/guides/porting/board_porting.html
-[bindings]: https://docs.zephyrproject.org/latest/guides/dts/bindings.html
-[drivers]: https://docs.zephyrproject.org/latest/reference/drivers/index.html
-[zephyr]: https://github.com/zephyrproject-rtos/zephyr
-[west_ext]: https://docs.zephyrproject.org/latest/develop/west/extensions.html
-[runner_ext]: https://docs.zephyrproject.org/latest/develop/modules.html#external-runners
+app/
+├── include/
+│   ├── ble_transport.h
+│   ├── button_driver.h
+│   ├── led_matrix_driver.h
+│   ├── random_offset.h
+│   ├── speaker_driver.h
+│   └── temperature_sensor.h
+│
+└── src/
+    ├── ble_transport.c
+    ├── button_driver.c
+    ├── led_matrix_driver.c
+    ├── main.c
+    ├── random_offset.c
+    ├── speaker_driver.c
+    └── temperature_sensor.c
 
-## Getting Started
+---
 
-Before getting started, make sure you have a proper Zephyr development
-environment. Follow the official
-[Zephyr Getting Started Guide](https://docs.zephyrproject.org/latest/getting_started/index.html).
+## main.c
 
-### Initialization
+Purpose:
+Main application entry point and system orchestrator.
 
-The first step is to initialize the workspace folder (``my-workspace``) where
-the ``example-application`` and all Zephyr modules will be cloned. Run the following
-command:
+Responsibilities:
+- Initializes all required modules (BLE, sensor, display, buttons, speaker).
+- Runs the main application loop.
+- Reads temperature values (real or simulated).
+- Applies random offsets when enabled.
+- Sends telemetry data via BLE.
+- Triggers UI feedback (LED matrix, speaker).
 
-```shell
-# initialize my-workspace for the example-application (main branch)
-west init -m https://github.com/zephyrproject-rtos/example-application --mr main my-workspace
-# update Zephyr modules
-cd my-workspace
-west update
-```
+---
 
-### Building and running
+## ble_transport.h
 
-To build the application, run the following command:
+Purpose:
+Public interface for the Bluetooth Low Energy transport layer.
 
-```shell
-cd example-application
-west build -b $BOARD app
-```
+Exposed API:
+- ble_transport_init()
+- ble_transport_send(const void *data, uint16_t len)
 
-where `$BOARD` is the target board.
+Usage:
+Included by main.c to send data without accessing Zephyr BLE internals.
 
-You can use the `custom_plank` board found in this
-repository. Note that Zephyr sample boards may be used if an
-appropriate overlay is provided (see `app/boards`).
+---
 
-A sample debug configuration is also provided. To apply it, run the following
-command:
+## ble_transport.c
 
-```shell
-west build -b $BOARD app -- -DEXTRA_CONF_FILE=debug.conf
-```
+Purpose:
+Encapsulates all Bluetooth Low Energy functionality.
 
-Once you have built the application, run the following command to flash it:
+Responsibilities:
+- Enable Bluetooth stack.
+- Configure and start advertising.
+- Define custom GATT service and characteristic.
+- Handle connection and disconnection events.
+- Send data using GATT notifications.
 
-```shell
-west flash
-```
+Design rule:
+This module is data-agnostic. It only transmits raw bytes.
 
-### Testing
+---
 
-To execute Twister integration tests, run the following command:
+## button_driver.h
 
-```shell
-west twister -T tests --integration
-```
+Purpose:
+Public interface for micro:bit button handling.
 
-### Documentation
+Provides:
+- Button initialization.
+- Callback registration for button press events.
 
-A minimal documentation setup is provided for Doxygen and Sphinx. To build the
-documentation first change to the ``doc`` folder:
+Usage:
+Allows main.c to react to Button A / Button B presses without dealing with GPIO interrupts.
 
-```shell
-cd doc
-```
+---
 
-Before continuing, check if you have Doxygen installed. It is recommended to
-use the same Doxygen version used in [CI](.github/workflows/docs.yml). To
-install Sphinx, make sure you have a Python installation in place and run:
+## button_driver.c
 
-```shell
-pip install -r requirements.txt
-```
+Purpose:
+Implements GPIO interrupt-based button handling.
 
-API documentation (Doxygen) can be built using the following command:
+Responsibilities:
+- Configure Button A and Button B using DeviceTree aliases.
+- Handle interrupts with minimal ISR logic.
+- Debounce button presses.
+- Trigger user callbacks on press events only.
 
-```shell
-doxygen
-```
+---
 
-The output will be stored in the ``_build_doxygen`` folder. Similarly, the
-Sphinx documentation (HTML) can be built using the following command:
+## led_matrix_driver.h
 
-```shell
-make html
-```
+Purpose:
+Public API for controlling the micro:bit 5x5 LED matrix.
 
-The output will be stored in the ``_build_sphinx`` folder. You may check for
-other output formats other than HTML by running ``make help``.
+Provides:
+- Initialization
+- Brightness control
+- Clear display
+- Show 5x5 patterns
+
+Patterns are provided as simple 5x5 arrays by the application.
+
+---
+
+## led_matrix_driver.c
+
+Purpose:
+Implements LED matrix control using Zephyr Display API.
+
+Responsibilities:
+- Obtain display device from DeviceTree.
+- Set correct pixel format and brightness.
+- Convert 5x5 patterns into hardware-compatible buffers.
+- Write data to the display.
+
+All display-specific formatting is hidden from main.c.
+
+---
+
+## random_offset.h
+
+Purpose:
+Public API for generating random offsets for sensor simulation.
+
+Provides:
+- random_offset_mdegC(max_offset)
+
+Used to simulate changing temperature values for testing.
+
+---
+
+## random_offset.c
+
+Purpose:
+Implements random or pseudo-random offset generation.
+
+Responsibilities:
+- Use Zephyr random/entropy services if available.
+- Provide stable random values for testing logic.
+- Keep randomness logic out of main.c.
+
+---
+
+## speaker_driver.h
+
+Purpose:
+Public API for speaker/buzzer control via PWM.
+
+Provides:
+- Initialization
+- Play tone (frequency + duration)
+- Stop output
+
+---
+
+## speaker_driver.c
+
+Purpose:
+Implements speaker control using Zephyr PWM API.
+
+Responsibilities:
+- Configure PWM device from DeviceTree.
+- Convert frequency to PWM period.
+- Generate tones with 50% duty cycle.
+- Stop PWM output when needed.
+
+---
+
+## temperature_sensor.h
+
+Purpose:
+Public interface for temperature sensor access.
+
+Provides:
+- Initialization
+- Read temperature in milli-degrees Celsius (m°C)
+
+Using integer m°C avoids floating-point BLE payloads.
+
+---
+
+## temperature_sensor.c
+
+Purpose:
+Implements temperature reading using Zephyr Sensor API.
+
+Responsibilities:
+- Access internal nRF temperature sensor via DeviceTree.
+- Fetch sensor samples.
+- Convert sensor_value to milli-degrees Celsius.
+- Return stable integer values to the application.
+
+---
+
+## Module Interaction Summary
+
+Typical data flow:
+- temperature_sensor.c reads temperature
+- random_offset.c modifies value (optional)
+- main.c processes logic
+- ble_transport.c sends data over BLE
+
+UI flow:
+- button_driver.c detects press
+- main.c decides action
+- led_matrix_driver.c or speaker_driver.c provides feedback
