@@ -1,0 +1,58 @@
+cmake:
+  application:
+    configuration-dir: 'C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app'
+    source-dir: 'C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app'
+  board:
+    name: 'bbc_microbit_v2'
+    path:
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/boards/bbc/microbit_v2'
+    qualifiers: 'nrf52833'
+    revision: ''
+  devicetree:
+    bindings-dirs:
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/dts/bindings'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/bindings'
+    files:
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/boards/bbc/microbit_v2/bbc_microbit_v2.dts'
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/boards/bbc_microbit_v2.overlay'
+    include-dirs:
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/include'
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/dts'
+     - 'C:/Users/irene/zephyrproject/my-workspace/modules/hal/stm32/dts'
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/include'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/include'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/common'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/vendor'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/rx'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/x86'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/xtensa'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/sparc'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/riscv'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/posix'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/arm64'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/arm'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/arc'
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/dts'
+    user-files:
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/boards/bbc_microbit_v2.overlay'
+  kconfig:
+    files:
+     - 'C:/Users/irene/zephyrproject/my-workspace/zephyr/boards/bbc/microbit_v2/bbc_microbit_v2_defconfig'
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/prj.conf'
+    user-files:
+     - 'C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/prj.conf'
+  toolchain:
+    name: 'zephyr'
+    path: 'C:/zephyr-sdk-0.17.4'
+  vendor-specific:
+    nordic:
+      svdfile: 'C:/Users/irene/zephyrproject/my-workspace/modules/hal/nordic/nrfx/mdk/nrf52833.svd'
+  zephyr:
+    version: '4.3.0-rc2'
+    zephyr-base: 'C:/Users/irene/zephyrproject/my-workspace/zephyr'
+version: '0.1.0'
+west:
+  command: 'C:\Users\irene\zephyrproject\.venv\Scripts\west build -p always -b bbc_microbit_v2'
+  topdir: 'C:\Users\irene\zephyrproject\my-workspace'
+  version: '1.5.0'

@@ -3,31 +3,30 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/sys/printk.h>
-#include <zephyr/sys/util.h>   /* NSEC_PER_SEC */
+#include <zephyr/sys/util.h>
 
-/* DT alias from your code */
-#define SPEAKER_NODE DT_ALIAS(speaker_pwm)
-
-#if !DT_NODE_HAS_STATUS(SPEAKER_NODE, okay)
-#error "speaker-pwm alias not found. Check overlay: aliases { speaker-pwm = &speaker_pwm; };"
-#endif
-
-
-static const struct pwm_dt_spec speaker = PWM_DT_SPEC_GET(SPEAKER_NODE);
+/* Use PWM0 directly */
+static const struct device *pwm_dev;
 static bool speaker_ready;
+
+/* Default period for 500 Hz tone: 2000000 ns = 2 ms */
+#define DEFAULT_BEEP_PERIOD_NS 2000000U
 
 int speaker_init(void)
 {
-    if (!device_is_ready(speaker.dev)) {
+    pwm_dev = DEVICE_DT_GET(DT_NODELABEL(pwm0));
+    
+    if (!device_is_ready(pwm_dev)) {
         printk("Speaker PWM device not ready!\n");
         speaker_ready = false;
         return -ENODEV;
     }
 
     speaker_ready = true;
+    printk("Speaker initialized (PWM0 on P0.00)\n");
 
     /* Ensure speaker is silent on init */
-    (void)speaker_stop();
+    speaker_stop();
 
     return 0;
 }
@@ -38,8 +37,48 @@ int speaker_stop(void)
         return -ENODEV;
     }
 
-    /* Any valid period is fine when pulse=0 (silent). Use 1ms. */
-    return pwm_set_dt(&speaker, 1000000U /* 1 ms in ns */, 0U);
+    /* Channel 0, period, 0 pulse = silent */
+    return pwm_set(pwm_dev, 0, PWM_NSEC(DEFAULT_BEEP_PERIOD_NS), PWM_NSEC(0), 0);
+}
+
+int speaker_set_alarm(bool on)
+{
+    if (!speaker_ready) {
+        printk("speaker_set_alarm: NOT READY!\n");
+        return -ENODEV;
+    }
+
+    int ret;
+    if (on) {
+        /* 50% duty cycle for audible tone */
+        ret = pwm_set(pwm_dev, 0, PWM_NSEC(DEFAULT_BEEP_PERIOD_NS), 
+                      PWM_NSEC(DEFAULT_BEEP_PERIOD_NS / 2), 0);
+        if (ret < 0) {
+            printk("speaker_set_alarm ON failed: %d\n", ret);
+        }
+    } else {
+        ret = pwm_set(pwm_dev, 0, PWM_NSEC(DEFAULT_BEEP_PERIOD_NS), PWM_NSEC(0), 0);
+        if (ret < 0) {
+            printk("speaker_set_alarm OFF failed: %d\n", ret);
+        }
+    }
+    return ret;
+}
+
+int speaker_start_tone(uint32_t freq_hz)
+{
+    if (!speaker_ready) {
+        return -ENODEV;
+    }
+
+    if (freq_hz == 0U) {
+        return speaker_stop();
+    }
+
+    uint32_t period_ns = (uint32_t)(NSEC_PER_SEC / freq_hz);
+    uint32_t pulse_ns  = period_ns / 2U;
+
+    return pwm_set(pwm_dev, 0, PWM_NSEC(period_ns), PWM_NSEC(pulse_ns), 0);
 }
 
 int speaker_play_tone(uint32_t freq_hz, uint32_t duration_ms)
@@ -49,25 +88,21 @@ int speaker_play_tone(uint32_t freq_hz, uint32_t duration_ms)
     }
 
     if (freq_hz == 0U) {
-        /* Silence */
         int ret = speaker_stop();
         k_msleep(duration_ms);
         return ret;
     }
 
-    /* Period in nanoseconds: 1/f */
     uint32_t period_ns = (uint32_t)(NSEC_PER_SEC / freq_hz);
-    uint32_t pulse_ns  = period_ns / 2U; /* 50% duty cycle */
+    uint32_t pulse_ns  = period_ns / 2U;
 
-    int ret = pwm_set_dt(&speaker, period_ns, pulse_ns);
+    int ret = pwm_set(pwm_dev, 0, PWM_NSEC(period_ns), PWM_NSEC(pulse_ns), 0);
     if (ret < 0) {
-        printk("pwm_set_dt failed (%d)\n", ret);
+        printk("pwm_set failed (%d)\n", ret);
         return ret;
     }
 
     k_msleep(duration_ms);
 
-    /* Turn off after tone */
-    ret = pwm_set_dt(&speaker, period_ns, 0U);
-    return ret;
+    return pwm_set(pwm_dev, 0, PWM_NSEC(period_ns), PWM_NSEC(0), 0);
 }

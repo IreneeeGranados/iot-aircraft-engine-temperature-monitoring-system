@@ -1,0 +1,5 @@
+"example-application":"C:/Users/irene/zephyrproject/my-workspace/example-application":"C:/Users/irene/zephyrproject/my-workspace/example-application"
+"cmsis_6":"C:/Users/irene/zephyrproject/my-workspace/modules/hal/cmsis_6":"${ZEPHYR_CMSIS_6_CMAKE_DIR}"
+"hal_nordic":"C:/Users/irene/zephyrproject/my-workspace/modules/hal/nordic":"${ZEPHYR_HAL_NORDIC_CMAKE_DIR}"
+"hal_stm32":"C:/Users/irene/zephyrproject/my-workspace/modules/hal/stm32":"C:/Users/irene/zephyrproject/my-workspace/modules/hal/stm32"
+"segger":"C:/Users/irene/zephyrproject/my-workspace/modules/debug/segger":"${ZEPHYR_SEGGER_CMAKE_DIR}"

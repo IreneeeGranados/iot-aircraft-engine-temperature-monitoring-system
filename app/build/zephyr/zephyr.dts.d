@@ -1,0 +1,33 @@
+empty_file.o: \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/misc/empty_file.c \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/boards/bbc/microbit_v2/bbc_microbit_v2.dts \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/arm/nordic/nrf52833_qiaa.dtsi \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/common/mem.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/arm/nordic/nrf52833.dtsi \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/arm/armv7-m.dtsi \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/common/skeleton.dtsi \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/vendor/nordic/nrf_common.dtsi \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/adc/adc.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/dt-util.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_macro.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_internal.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_loops.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_listify.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_internal_is_eq.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_internal_util_inc.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_internal_util_dec.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/sys/util_internal_util_x2.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/gpio/gpio.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/i2c/i2c.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/input/input-event-codes.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/pinctrl/nrf-pinctrl.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/pwm/pwm.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/sensor/qdec_nrf.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/common/freq.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/dts/arm/nordic/override.dtsi \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/adc/nrf-saadc-v3.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/adc/nrf-saadc-v2.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/adc/nrf-saadc.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/include/zephyr/dt-bindings/regulator/nrf5x.h \
+ C:/Users/irene/zephyrproject/my-workspace/zephyr/boards/bbc/microbit_v2/bbc_microbit_v2-pinctrl.dtsi \
+ C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/boards/bbc_microbit_v2.overlay

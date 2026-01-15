@@ -1,10 +1,22 @@
-/* Enable PWM0 and route PWM_OUT0 to a pin we want to drive */
+/*
+ * Zephyr PWM configuration for Micro:bit v2 Internal Speaker
+ * Using direct PWM0 reference instead of pwm-leds wrapper
+ */
 
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+&pwm0 {
+    status = "okay";
+    pinctrl-0 = <&pwm0_default>;
+    pinctrl-1 = <&pwm0_sleep>;
+    pinctrl-names = "default", "sleep";
+};
+
+/* Pin mapping for Micro:bit v2 INTERNAL speaker on P0.00 */
 &pinctrl {
     pwm0_default: pwm0_default {
         group1 {
-            /* PWM0 channel 0 on P0.00 (common onboard speaker pin) */
-            psels = <NRF_PSEL(PWM_OUT0, 0, 0)>;
+            psels = <NRF_PSEL(PWM_OUT0, 0, 0)>; /* P0.00 = Internal Speaker */
         };
     };
 
@@ -15,33 +27,3 @@
         };
     };
 };
-
-&pwm0 {
-    status = "okay";
-
-    pinctrl-0 = <&pwm0_default>;
-    pinctrl-1 = <&pwm0_sleep>;
-    pinctrl-names = "default", "sleep";
-};
-
-/ {
-    /* Make a node that contains a "pwms =" property so PWM_DT_SPEC_GET works */
-    pwmleds {
-        compatible = "pwm-leds";
-
-        speaker_pwm: speaker_pwm {
-            /* controller, channel, period, flags */
-            pwms = <&pwm0 0 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
-        };
-    };
-
-    aliases {
-        speaker-pwm = &speaker_pwm;
-    };
-};
-
-/*
- * If you get NO SOUND but want to test signal on the ring pad,
- * change P0.00 to P0.03 above:
- *   NRF_PSEL(PWM_OUT0, 0, 3)
- */

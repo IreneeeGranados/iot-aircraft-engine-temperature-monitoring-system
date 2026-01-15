@@ -1,0 +1,4 @@
+west:
+  command: C:\Users\irene\zephyrproject\.venv\Scripts\west build -p always -b bbc_microbit_v2
+  topdir: C:\Users\irene\zephyrproject\my-workspace
+  version: 1.5.0
