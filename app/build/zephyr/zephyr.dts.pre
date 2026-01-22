@@ -983,34 +983,45 @@ zephyr_udc0: &usbd {
 };
 # 0 "<command-line>" 2
 # 1 "C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/boards/bbc_microbit_v2.overlay" 1
+# 13 "C:/Users/irene/zephyrproject/my-workspace/example-application/iot_project/app/boards/bbc_microbit_v2.overlay"
+/ {
 
+ pwm_leds {
+  compatible = "pwm-leds";
 
+  buzzer: buzzer {
 
+   pwms = <&pwm1 0 2000000 (0 << 0)>;
+  };
+ };
 
-
-
-
-&pwm0 {
-    status = "okay";
-    pinctrl-0 = <&pwm0_default>;
-    pinctrl-1 = <&pwm0_sleep>;
-    pinctrl-names = "default", "sleep";
+ aliases {
+  pwm-buzzer = &buzzer;
+ };
 };
 
 
-&pinctrl {
-    pwm0_default: pwm0_default {
-        group1 {
-            psels = <((((((0) * 32U) + (0)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
-        };
-    };
+&pwm1 {
+ status = "okay";
+ pinctrl-0 = <&pwm1_default>;
+ pinctrl-1 = <&pwm1_sleep>;
+ pinctrl-names = "default", "sleep";
+};
 
-    pwm0_sleep: pwm0_sleep {
-        group1 {
-            psels = <((((((0) * 32U) + (0)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
-            low-power-enable;
-        };
-    };
+&pinctrl {
+ pwm1_default: pwm1_default {
+  group1 {
+
+   psels = <((((((0) * 32U) + (0)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
+  };
+ };
+
+ pwm1_sleep: pwm1_sleep {
+  group1 {
+   psels = <((((((0) * 32U) + (0)) & 0x1FFU) << 0U) | ((22U & 0xFFU) << 24U))>;
+   low-power-enable;
+  };
+ };
 };
 # 0 "<command-line>" 2
 # 1 "C:/Users/irene/zephyrproject/my-workspace/zephyr/misc/empty_file.c"

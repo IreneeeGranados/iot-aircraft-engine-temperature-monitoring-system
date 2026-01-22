@@ -64,7 +64,14 @@ int led_matrix_show_raw(const uint8_t buf[5])
         return -EINVAL;
     }
 
-    printk("LED: [%02x %02x %02x %02x %02x]\n", buf[0], buf[1], buf[2], buf[3], buf[4]);
+    /* Mask to only use bits 0-4 (columns 0-4), ensure bits 5-7 are 0 */
+    uint8_t masked_buf[5];
+    for (int i = 0; i < 5; i++) {
+        masked_buf[i] = buf[i] & 0x1F;  /* Keep only lower 5 bits */
+    }
+
+    printk("LED: [%02x %02x %02x %02x %02x]\n", 
+           masked_buf[0], masked_buf[1], masked_buf[2], masked_buf[3], masked_buf[4]);
 
     struct display_buffer_descriptor desc = {
         .buf_size = 5,
@@ -73,7 +80,7 @@ int led_matrix_show_raw(const uint8_t buf[5])
         .pitch = 8,  /* Important: pitch is 8 for Micro:bit LED matrix */
     };
 
-    int ret = display_write(display_dev, 0, 0, &desc, buf);
+    int ret = display_write(display_dev, 0, 0, &desc, masked_buf);
     if (ret < 0) {
         printk("LED: display_write failed: %d\n", ret);
     }
@@ -108,20 +115,29 @@ int led_matrix_show_pattern(const uint8_t pattern[5][5])
  * Each byte is one row, bits 0-4 = columns 0-4
  * -------------------------------------------------------------------------- */
 
-/* Pattern for "R" (Real mode) - same as microbit_sender */
-const uint8_t LED_PATTERN_R[5] = {
-    0x0F,  /* Row 0: ████· (bits 0,1,2,3) */
-    0x11,  /* Row 1: █···█ (bits 0,4) */
-    0x0F,  /* Row 2: ████· (bits 0,1,2,3) */
-    0x05,  /* Row 3: █·█·· (bits 0,2) */
-    0x09,  /* Row 4: █··█· (bits 0,3) */
+/* Pattern for Startup mode - upward arrow (engine starting) */
+const uint8_t LED_PATTERN_STARTUP[5] = {
+    0x04,  /* Row 0: ··█·· (bit 2) */
+    0x0E,  /* Row 1: ·███· (bits 1,2,3) */
+    0x15,  /* Row 2: █·█·█ (bits 0,2,4) */
+    0x04,  /* Row 3: ··█·· (bit 2) */
+    0x04,  /* Row 4: ··█·· (bit 2) */
 };
 
-/* Pattern for "S" (Simulated mode) - same as microbit_sender */
-const uint8_t LED_PATTERN_S[5] = {
+/* Pattern for Cruise mode - "C" */
+const uint8_t LED_PATTERN_CRUISE[5] = {
     0x0E,  /* Row 0: ·███· (bits 1,2,3) */
     0x01,  /* Row 1: █···· (bit 0) */
-    0x06,  /* Row 2: ·██·· (bits 1,2) */
-    0x08,  /* Row 3: ···█· (bit 3) */
-    0x07,  /* Row 4: ███·· (bits 0,1,2) */
+    0x01,  /* Row 2: █···· (bit 0) */
+    0x01,  /* Row 3: █···· (bit 0) */
+    0x0E,  /* Row 4: ·███· (bits 1,2,3) */
+};
+
+/* Pattern for Emergency mode - "!" warning */
+const uint8_t LED_PATTERN_EMERGENCY[5] = {
+    0x04,  /* Row 0: ··█·· (bit 2) */
+    0x04,  /* Row 1: ··█·· (bit 2) */
+    0x04,  /* Row 2: ··█·· (bit 2) */
+    0x00,  /* Row 3: ····· */
+    0x04,  /* Row 4: ··█·· (bit 2) */
 };

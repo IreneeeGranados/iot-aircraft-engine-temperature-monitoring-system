@@ -5,8 +5,8 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/util.h>
 
-/* Use PWM0 directly */
-static const struct device *pwm_dev;
+/* Get PWM device from device tree using the alias (like microbit_sender) */
+static const struct pwm_dt_spec pwm_buzzer = PWM_DT_SPEC_GET(DT_ALIAS(pwm_buzzer));
 static bool speaker_ready;
 
 /* Default period for 500 Hz tone: 2000000 ns = 2 ms */
@@ -14,16 +14,14 @@ static bool speaker_ready;
 
 int speaker_init(void)
 {
-    pwm_dev = DEVICE_DT_GET(DT_NODELABEL(pwm0));
-    
-    if (!device_is_ready(pwm_dev)) {
+    if (!pwm_is_ready_dt(&pwm_buzzer)) {
         printk("Speaker PWM device not ready!\n");
         speaker_ready = false;
         return -ENODEV;
     }
 
     speaker_ready = true;
-    printk("Speaker initialized (PWM0 on P0.00)\n");
+    printk("Speaker initialized (PWM1 on P0.00 - internal speaker)\n");
 
     /* Ensure speaker is silent on init */
     speaker_stop();
@@ -37,8 +35,8 @@ int speaker_stop(void)
         return -ENODEV;
     }
 
-    /* Channel 0, period, 0 pulse = silent */
-    return pwm_set(pwm_dev, 0, PWM_NSEC(DEFAULT_BEEP_PERIOD_NS), PWM_NSEC(0), 0);
+    /* Period with 0 pulse = silent */
+    return pwm_set_dt(&pwm_buzzer, DEFAULT_BEEP_PERIOD_NS, 0);
 }
 
 int speaker_set_alarm(bool on)
@@ -51,13 +49,12 @@ int speaker_set_alarm(bool on)
     int ret;
     if (on) {
         /* 50% duty cycle for audible tone */
-        ret = pwm_set(pwm_dev, 0, PWM_NSEC(DEFAULT_BEEP_PERIOD_NS), 
-                      PWM_NSEC(DEFAULT_BEEP_PERIOD_NS / 2), 0);
+        ret = pwm_set_dt(&pwm_buzzer, DEFAULT_BEEP_PERIOD_NS, DEFAULT_BEEP_PERIOD_NS / 2);
         if (ret < 0) {
             printk("speaker_set_alarm ON failed: %d\n", ret);
         }
     } else {
-        ret = pwm_set(pwm_dev, 0, PWM_NSEC(DEFAULT_BEEP_PERIOD_NS), PWM_NSEC(0), 0);
+        ret = pwm_set_dt(&pwm_buzzer, DEFAULT_BEEP_PERIOD_NS, 0);
         if (ret < 0) {
             printk("speaker_set_alarm OFF failed: %d\n", ret);
         }
@@ -78,7 +75,7 @@ int speaker_start_tone(uint32_t freq_hz)
     uint32_t period_ns = (uint32_t)(NSEC_PER_SEC / freq_hz);
     uint32_t pulse_ns  = period_ns / 2U;
 
-    return pwm_set(pwm_dev, 0, PWM_NSEC(period_ns), PWM_NSEC(pulse_ns), 0);
+    return pwm_set_dt(&pwm_buzzer, period_ns, pulse_ns);
 }
 
 int speaker_play_tone(uint32_t freq_hz, uint32_t duration_ms)
@@ -96,13 +93,13 @@ int speaker_play_tone(uint32_t freq_hz, uint32_t duration_ms)
     uint32_t period_ns = (uint32_t)(NSEC_PER_SEC / freq_hz);
     uint32_t pulse_ns  = period_ns / 2U;
 
-    int ret = pwm_set(pwm_dev, 0, PWM_NSEC(period_ns), PWM_NSEC(pulse_ns), 0);
+    int ret = pwm_set_dt(&pwm_buzzer, period_ns, pulse_ns);
     if (ret < 0) {
-        printk("pwm_set failed (%d)\n", ret);
+        printk("pwm_set_dt failed (%d)\n", ret);
         return ret;
     }
 
     k_msleep(duration_ms);
 
-    return pwm_set(pwm_dev, 0, PWM_NSEC(period_ns), PWM_NSEC(0), 0);
+    return pwm_set_dt(&pwm_buzzer, period_ns, 0);
 }

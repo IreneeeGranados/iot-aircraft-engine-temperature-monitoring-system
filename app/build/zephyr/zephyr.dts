@@ -29,6 +29,7 @@
 		magn0 = &lsm303agr_magn;   /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:20 */
 		accel0 = &lsm303agr_accel; /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:21 */
 		watchdog0 = &wdt0;         /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:22 */
+		pwm-buzzer = &buzzer;      /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:25 */
 	};
 
 	/* node '/soc' defined in zephyr\dts\arm\armv7-m.dtsi:6 */
@@ -257,7 +258,7 @@
 			interrupts = < 0x6 0x5 >;         /* in zephyr\dts\arm\nordic\nrf52833.dtsi:229 */
 			instance = < 0x0 >;               /* in zephyr\dts\arm\nordic\nrf52833.dtsi:231 */
 			status = "okay";                  /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:106 */
-			phandle = < 0xb >;                /* in zephyr\dts\arm\nordic\nrf52833.dtsi:559 */
+			phandle = < 0x9 >;                /* in zephyr\dts\arm\nordic\nrf52833.dtsi:559 */
 		};
 
 		/* node '/soc/adc@40007000' defined in zephyr\dts\arm\nordic\nrf52833.dtsi:234 */
@@ -290,7 +291,7 @@
 			max-bit-width = < 0x20 >;        /* in zephyr\dts\arm\nordic\nrf52833.dtsi:258 */
 			interrupts = < 0x9 0x1 >;        /* in zephyr\dts\arm\nordic\nrf52833.dtsi:259 */
 			prescaler = < 0x0 >;             /* in zephyr\dts\arm\nordic\nrf52833.dtsi:260 */
-			phandle = < 0xc >;               /* in zephyr\dts\vendor\nordic\nrf_common.dtsi:42 */
+			phandle = < 0xa >;               /* in zephyr\dts\vendor\nordic\nrf_common.dtsi:42 */
 		};
 
 		/* node '/soc/timer@4000a000' defined in zephyr\dts\arm\nordic\nrf52833.dtsi:263 */
@@ -458,7 +459,7 @@
 			max-bit-width = < 0x20 >;        /* in zephyr\dts\arm\nordic\nrf52833.dtsi:405 */
 			interrupts = < 0x1b 0x1 >;       /* in zephyr\dts\arm\nordic\nrf52833.dtsi:406 */
 			prescaler = < 0x0 >;             /* in zephyr\dts\arm\nordic\nrf52833.dtsi:407 */
-			phandle = < 0xe >;               /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:73 */
+			phandle = < 0xc >;               /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:73 */
 		};
 
 		/* node '/soc/pwm@4001c000' defined in zephyr\dts\arm\nordic\nrf52833.dtsi:410 */
@@ -466,13 +467,9 @@
 			compatible = "nordic,nrf-pwm"; /* in zephyr\dts\arm\nordic\nrf52833.dtsi:411 */
 			reg = < 0x4001c000 0x1000 >;   /* in zephyr\dts\arm\nordic\nrf52833.dtsi:412 */
 			interrupts = < 0x1c 0x1 >;     /* in zephyr\dts\arm\nordic\nrf52833.dtsi:413 */
+			status = "disabled";           /* in zephyr\dts\arm\nordic\nrf52833.dtsi:414 */
 			#pwm-cells = < 0x3 >;          /* in zephyr\dts\arm\nordic\nrf52833.dtsi:415 */
-			status = "okay";               /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:9 */
-			pinctrl-0 = < &pwm0_default >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:10 */
-			pinctrl-1 = < &pwm0_sleep >;   /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:11 */
-			pinctrl-names = "default",
-			                "sleep";       /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:12 */
-			phandle = < 0xf >;             /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:74 */
+			phandle = < 0xd >;             /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:74 */
 		};
 
 		/* node '/soc/pdm@4001d000' defined in zephyr\dts\arm\nordic\nrf52833.dtsi:418 */
@@ -564,11 +561,12 @@
 			reg = < 0x40021000 0x1000 >;   /* in zephyr\dts\arm\nordic\nrf52833.dtsi:460 */
 			interrupts = < 0x21 0x1 >;     /* in zephyr\dts\arm\nordic\nrf52833.dtsi:461 */
 			#pwm-cells = < 0x3 >;          /* in zephyr\dts\arm\nordic\nrf52833.dtsi:463 */
-			status = "okay";               /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:119 */
-			pinctrl-0 = < &pwm1_default >; /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:120 */
-			pinctrl-1 = < &pwm1_sleep >;   /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:121 */
+			status = "okay";               /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:31 */
+			pinctrl-0 = < &pwm1_default >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:32 */
+			pinctrl-1 = < &pwm1_sleep >;   /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:33 */
 			pinctrl-names = "default",
-			                "sleep";       /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:122 */
+			                "sleep";       /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:34 */
+			phandle = < 0xe >;             /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:20 */
 		};
 
 		/* node '/soc/pwm@40022000' defined in zephyr\dts\arm\nordic\nrf52833.dtsi:466 */
@@ -679,7 +677,7 @@
 			port = < 0x1 >;                              /* in zephyr\dts\arm\nordic\nrf52833.dtsi:570 */
 			gpiote-instance = < &gpiote >;               /* in zephyr\dts\arm\nordic\nrf52833.dtsi:571 */
 			status = "okay";                             /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:114 */
-			phandle = < 0xd >;                           /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:67 */
+			phandle = < 0xb >;                           /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:67 */
 		};
 	};
 
@@ -735,44 +733,23 @@
 
 		/* node '/pin-controller/pwm1_default' defined in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:37 */
 		pwm1_default: pwm1_default {
-			phandle = < 0x9 >; /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:120 */
+			phandle = < 0x7 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:32 */
 
 			/* node '/pin-controller/pwm1_default/group1' defined in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:38 */
 			group1 {
-				psels = < 0x16000000 >; /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:39 */
 				nordic,invert;          /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:40 */
+				psels = < 0x16000000 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:41 */
 			};
 		};
 
 		/* node '/pin-controller/pwm1_sleep' defined in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:44 */
 		pwm1_sleep: pwm1_sleep {
-			phandle = < 0xa >; /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:121 */
+			phandle = < 0x8 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:33 */
 
 			/* node '/pin-controller/pwm1_sleep/group1' defined in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:45 */
 			group1 {
-				psels = < 0x16000000 >; /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:46 */
-				low-power-enable;       /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2-pinctrl.dtsi:47 */
-			};
-		};
-
-		/* node '/pin-controller/pwm0_default' defined in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:17 */
-		pwm0_default: pwm0_default {
-			phandle = < 0x7 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:10 */
-
-			/* node '/pin-controller/pwm0_default/group1' defined in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:18 */
-			group1 {
-				psels = < 0x16000000 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:19 */
-			};
-		};
-
-		/* node '/pin-controller/pwm0_sleep' defined in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:23 */
-		pwm0_sleep: pwm0_sleep {
-			phandle = < 0x8 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:11 */
-
-			/* node '/pin-controller/pwm0_sleep/group1' defined in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:24 */
-			group1 {
-				psels = < 0x16000000 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:25 */
-				low-power-enable;       /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:26 */
+				psels = < 0x16000000 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:47 */
+				low-power-enable;       /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:48 */
 			};
 		};
 	};
@@ -893,5 +870,15 @@
 		           < 0x10 0x0 &gpio1 0x2 0x0 >,
 		           < 0x13 0x0 &gpio0 0x1a 0x0 >,
 		           < 0x14 0x0 &gpio1 0x0 0x0 >;    /* in zephyr\boards\bbc\microbit_v2\bbc_microbit_v2.dts:83 */
+	};
+
+	/* node '/pwm_leds' defined in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:15 */
+	pwm_leds {
+		compatible = "pwm-leds"; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:16 */
+
+		/* node '/pwm_leds/buzzer' defined in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:18 */
+		buzzer: buzzer {
+			pwms = < &pwm1 0x0 0x1e8480 0x0 >; /* in example-application\iot_project\app\boards\bbc_microbit_v2.overlay:20 */
+		};
 	};
 };

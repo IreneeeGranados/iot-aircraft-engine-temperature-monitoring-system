@@ -1,29 +1,51 @@
 /*
- * Zephyr PWM configuration for Micro:bit v2 Internal Speaker
- * Using direct PWM0 reference instead of pwm-leds wrapper
+ * Copyright (c) 2021 Nordic Semiconductor ASA
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Devicetree overlay for BBC micro:bit V2 with PWM buzzer support
+ * NOTE: PWM1 is used for buzzer because PWM0 is used by the LED matrix
  */
 
 #include <zephyr/dt-bindings/pwm/pwm.h>
 
-&pwm0 {
-    status = "okay";
-    pinctrl-0 = <&pwm0_default>;
-    pinctrl-1 = <&pwm0_sleep>;
-    pinctrl-names = "default", "sleep";
+/ {
+	/* PWM buzzer for speaker output - using PWM1 */
+	pwm_leds {
+		compatible = "pwm-leds";
+
+		buzzer: buzzer {
+			/* Use PWM1 channel 0, not PWM0 (LED matrix uses PWM0) */
+			pwms = <&pwm1 0 2000000 PWM_POLARITY_NORMAL>;
+		};
+	};
+
+	aliases {
+		pwm-buzzer = &buzzer;
+	};
 };
 
-/* Pin mapping for Micro:bit v2 INTERNAL speaker on P0.00 */
-&pinctrl {
-    pwm0_default: pwm0_default {
-        group1 {
-            psels = <NRF_PSEL(PWM_OUT0, 0, 0)>; /* P0.00 = Internal Speaker */
-        };
-    };
+/* PWM1 is used for buzzer (pin P0.00 is the speaker pin on Micro:bit v2) */
+&pwm1 {
+	status = "okay";
+	pinctrl-0 = <&pwm1_default>;
+	pinctrl-1 = <&pwm1_sleep>;
+	pinctrl-names = "default", "sleep";
+};
 
-    pwm0_sleep: pwm0_sleep {
-        group1 {
-            psels = <NRF_PSEL(PWM_OUT0, 0, 0)>;
-            low-power-enable;
-        };
-    };
+&pinctrl {
+	pwm1_default: pwm1_default {
+		group1 {
+			/* P0.00 is the speaker/buzzer pin on Micro:bit v2 */
+			psels = <NRF_PSEL(PWM_OUT0, 0, 0)>;
+		};
+	};
+
+	pwm1_sleep: pwm1_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 0)>;
+			low-power-enable;
+		};
+	};
 };

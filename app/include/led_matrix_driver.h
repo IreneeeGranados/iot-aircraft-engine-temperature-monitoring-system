@@ -56,8 +56,11 @@ int led_matrix_show_pattern(const uint8_t pattern[5][5]);
  * Predefined patterns (pre-bit-packed for efficiency)
  * Use with led_matrix_show_raw()
  * -------------------------------------------------------------------------- */
-extern const uint8_t LED_PATTERN_R[5];  /* "R" for Real sensor mode */
-extern const uint8_t LED_PATTERN_S[5];  /* "S" for Simulated mode */
+
+/* Flight mode patterns */
+extern const uint8_t LED_PATTERN_STARTUP[5];   /* Upward arrow (engine starting) */
+extern const uint8_t LED_PATTERN_CRUISE[5];    /* "C" for Cruise mode */
+extern const uint8_t LED_PATTERN_EMERGENCY[5]; /* "!" warning pattern */
 
 #ifdef __cplusplus
 }

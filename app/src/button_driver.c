@@ -27,6 +27,13 @@ static struct gpio_callback cb_b;
 static uint32_t last_press_ms_a;
 static uint32_t last_press_ms_b;
 
+/* ---- Combo detection (A+B simultaneous press) ---- */
+#define COMBO_WINDOW_MS 150  /* Time window for detecting simultaneous press */
+static volatile bool pending_a = false;
+static volatile bool pending_b = false;
+static uint32_t pending_a_time = 0;
+static uint32_t pending_b_time = 0;
+
 /* ---- Raw event queue (ISR -> worker) ---- */
 #define RAW_EVENT_Q_LEN 16
 
@@ -77,6 +84,7 @@ static void process_raw_events_work(struct k_work *work)
     ARG_UNUSED(work);
 
     raw_event_t raw;
+    uint32_t now = now_ms();
 
     while (k_msgq_get(&raw_event_q, &raw, K_NO_WAIT) == 0) {
 
@@ -93,8 +101,53 @@ static void process_raw_events_work(struct k_work *work)
             continue;
         }
 
+        /*
+         * Combo detection logic:
+         * Track pending presses and check if both A and B are pressed within COMBO_WINDOW_MS
+         */
+        if (raw.id == BUTTON_A) {
+            /* Check if B is pending within combo window */
+            if (pending_b && (raw.timestamp_ms - pending_b_time) < COMBO_WINDOW_MS) {
+                /* Combo detected! Report A+B and clear pending */
+                pending_b = false;
+                pending_a = false;
+                if (user_cb) {
+                    user_cb(BUTTON_AB, raw.timestamp_ms, user_cb_ctx);
+                }
+            } else {
+                /* Mark A as pending */
+                pending_a = true;
+                pending_a_time = raw.timestamp_ms;
+            }
+        } else if (raw.id == BUTTON_B) {
+            /* Check if A is pending within combo window */
+            if (pending_a && (raw.timestamp_ms - pending_a_time) < COMBO_WINDOW_MS) {
+                /* Combo detected! Report A+B and clear pending */
+                pending_a = false;
+                pending_b = false;
+                if (user_cb) {
+                    user_cb(BUTTON_AB, raw.timestamp_ms, user_cb_ctx);
+                }
+            } else {
+                /* Mark B as pending */
+                pending_b = true;
+                pending_b_time = raw.timestamp_ms;
+            }
+        }
+    }
+
+    /* After processing all queued events, fire any expired pending single-button presses */
+    now = now_ms();
+    if (pending_a && (now - pending_a_time) >= COMBO_WINDOW_MS) {
+        pending_a = false;
         if (user_cb) {
-            user_cb(raw.id, raw.timestamp_ms, user_cb_ctx);
+            user_cb(BUTTON_A, pending_a_time, user_cb_ctx);
+        }
+    }
+    if (pending_b && (now - pending_b_time) >= COMBO_WINDOW_MS) {
+        pending_b = false;
+        if (user_cb) {
+            user_cb(BUTTON_B, pending_b_time, user_cb_ctx);
         }
     }
 }
