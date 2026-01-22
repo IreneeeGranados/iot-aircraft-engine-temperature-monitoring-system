@@ -64,12 +64,6 @@ int led_matrix_show_raw(const uint8_t buf[5])
         return -EINVAL;
     }
 
-    /* Mask to only use bits 0-4 (columns 0-4), ensure bits 5-7 are 0 */
-    uint8_t masked_buf[5];
-    for (int i = 0; i < 5; i++) {
-        masked_buf[i] = buf[i] & 0x1F;  /* Keep only lower 5 bits */
-    }
-
     printk("LED: [%02x %02x %02x %02x %02x]\n", 
            masked_buf[0], masked_buf[1], masked_buf[2], masked_buf[3], masked_buf[4]);
 
