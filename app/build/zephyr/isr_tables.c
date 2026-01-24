@@ -9,7 +9,7 @@
 typedef void (* ISR)(const void *);
 const uintptr_t __irq_vector_table _irq_vector_table[48] = {
 	((uintptr_t)&_isr_wrapper),
-	72825,
+	72933,
 	((uintptr_t)&_isr_wrapper),
 	((uintptr_t)&_isr_wrapper),
 	((uintptr_t)&_isr_wrapper),
@@ -58,40 +58,40 @@ const uintptr_t __irq_vector_table _irq_vector_table[48] = {
 	((uintptr_t)&_isr_wrapper),
 };
 const struct _isr_table_entry __sw_isr_table _sw_isr_table[48] = {
-	{(const void *)0x1616d, (ISR)0x1bcc5}, /* 0 */
+	{(const void *)0x161d9, (ISR)0x1bd99}, /* 0 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 1 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 2 */
-	{(const void *)0x170d1, (ISR)0x1bcc5}, /* 3 */
+	{(const void *)0x171a5, (ISR)0x1bd99}, /* 3 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 4 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 5 */
-	{(const void *)0x167cd, (ISR)0x1bcc5}, /* 6 */
+	{(const void *)0x16839, (ISR)0x1bd99}, /* 6 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 7 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 8 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 9 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 10 */
-	{(const void *)0x0, (ISR)0x11c95}, /* 11 */
-	{(const void *)0x1cd50, (ISR)0x1547d}, /* 12 */
-	{(const void *)0x20002688, (ISR)0x1496d}, /* 13 */
-	{(const void *)0x0, (ISR)0x14029}, /* 14 */
+	{(const void *)0x0, (ISR)0x11d01}, /* 11 */
+	{(const void *)0x1cdbc, (ISR)0x154e9}, /* 12 */
+	{(const void *)0x20002688, (ISR)0x149d9}, /* 13 */
+	{(const void *)0x0, (ISR)0x14095}, /* 14 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 15 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 16 */
-	{(const void *)0x0, (ISR)0x15d61}, /* 17 */
+	{(const void *)0x0, (ISR)0x15dcd}, /* 17 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 18 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 19 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 20 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 21 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 22 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 23 */
-	{(const void *)0x0, (ISR)0x11cc5}, /* 24 */
+	{(const void *)0x0, (ISR)0x11d31}, /* 24 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 25 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 26 */
-	{(const void *)0x1cd30, (ISR)0x1b837}, /* 27 */
+	{(const void *)0x1cd9c, (ISR)0x1b90b}, /* 27 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 28 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 29 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 30 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 31 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 32 */
-	{(const void *)0x16bc1, (ISR)0x1bcc5}, /* 33 */
+	{(const void *)0x16c2d, (ISR)0x1bd99}, /* 33 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 34 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 35 */
 	{(const void *)0x0, (ISR)z_irq_spurious}, /* 36 */

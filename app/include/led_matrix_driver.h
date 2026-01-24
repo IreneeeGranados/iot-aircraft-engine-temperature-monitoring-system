@@ -61,6 +61,7 @@ int led_matrix_show_pattern(const uint8_t pattern[5][5]);
 extern const uint8_t LED_PATTERN_STARTUP[5];   /* Upward arrow (engine starting) */
 extern const uint8_t LED_PATTERN_CRUISE[5];    /* "C" for Cruise mode */
 extern const uint8_t LED_PATTERN_EMERGENCY[5]; /* "!" warning pattern */
+extern const uint8_t LED_PATTERN_IDLE[5];      /* "I" for Idle/Off mode */
 
 #ifdef __cplusplus
 }

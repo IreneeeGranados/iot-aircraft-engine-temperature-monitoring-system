@@ -54,6 +54,8 @@ int led_matrix_clear(void)
     return led_matrix_show_raw(empty);
 }
 
+
+// masked_buf[i] = buf[i] & 0x1F;  /* Keep only lower 5 bits */  --> This was the error
 int led_matrix_show_raw(const uint8_t buf[5])
 {
     if (!display_ready) {
@@ -65,21 +67,21 @@ int led_matrix_show_raw(const uint8_t buf[5])
     }
 
     printk("LED: [%02x %02x %02x %02x %02x]\n", 
-           masked_buf[0], masked_buf[1], masked_buf[2], masked_buf[3], masked_buf[4]);
+           buf[0], buf[1], buf[2], buf[3], buf[4]);
 
     struct display_buffer_descriptor desc = {
         .buf_size = 5,
         .width = 5,
         .height = 5,
-        .pitch = 8,  /* Important: pitch is 8 for Micro:bit LED matrix */
+        .pitch = 8,  /* pitch is 8 for Micro:bit LED matrix */
     };
 
-    int ret = display_write(display_dev, 0, 0, &desc, masked_buf);
+    int ret = display_write(display_dev, 0, 0, &desc, buf);
     if (ret < 0) {
         printk("LED: display_write failed: %d\n", ret);
     }
     return ret;
-}
+} 
 
 int led_matrix_show_pattern(const uint8_t pattern[5][5])
 {
@@ -109,29 +111,67 @@ int led_matrix_show_pattern(const uint8_t pattern[5][5])
  * Each byte is one row, bits 0-4 = columns 0-4
  * -------------------------------------------------------------------------- */
 
-/* Pattern for Startup mode - upward arrow (engine starting) */
+/* Pattern for Startup mode - upward arrow (engine starting) 
+ * Visual representation (· = off, █ = on):
+ *   ··█··
+ *   ·███·
+ *   █·█·█
+ *   ··█··
+ *   ··█··
+ */
 const uint8_t LED_PATTERN_STARTUP[5] = {
-    0x04,  /* Row 0: ··█·· (bit 2) */
-    0x0E,  /* Row 1: ·███· (bits 1,2,3) */
-    0x15,  /* Row 2: █·█·█ (bits 0,2,4) */
-    0x04,  /* Row 3: ··█·· (bit 2) */
-    0x04,  /* Row 4: ··█·· (bit 2) */
+    0x04,  /* Row 0: 00100 -> ··█·· */
+    0x0E,  /* Row 1: 01110 -> ·███· */
+    0x15,  /* Row 2: 10101 -> █·█·█ */
+    0x04,  /* Row 3: 00100 -> ··█·· */
+    0x04,  /* Row 4: 00100 -> ··█·· */
 };
 
-/* Pattern for Cruise mode - "C" */
+/* Pattern for Cruise mode - "C"
+ * Visual representation:
+ *   ·███·
+ *   █····
+ *   █····
+ *   █····
+ *   ·███·
+ */
 const uint8_t LED_PATTERN_CRUISE[5] = {
-    0x0E,  /* Row 0: ·███· (bits 1,2,3) */
-    0x01,  /* Row 1: █···· (bit 0) */
-    0x01,  /* Row 2: █···· (bit 0) */
-    0x01,  /* Row 3: █···· (bit 0) */
-    0x0E,  /* Row 4: ·███· (bits 1,2,3) */
+    0x0E,  /* Row 0: 01110 -> ·███· */
+    0x01,  /* Row 1: 00001 -> █···· */
+    0x01,  /* Row 2: 00001 -> █···· */
+    0x01,  /* Row 3: 00001 -> █···· */
+    0x0E,  /* Row 4: 01110 -> ·███· */
 };
 
-/* Pattern for Emergency mode - "!" warning */
+/* Pattern for Emergency mode - "!" warning
+ * Visual representation:
+ *   ··█··
+ *   ··█··
+ *   ··█··
+ *   ·····
+ *   ··█··
+ */
 const uint8_t LED_PATTERN_EMERGENCY[5] = {
-    0x04,  /* Row 0: ··█·· (bit 2) */
-    0x04,  /* Row 1: ··█·· (bit 2) */
-    0x04,  /* Row 2: ··█·· (bit 2) */
-    0x00,  /* Row 3: ····· */
-    0x04,  /* Row 4: ··█·· (bit 2) */
+    0x04,  /* Row 0: 00100 -> ··█·· */
+    0x04,  /* Row 1: 00100 -> ··█·· */
+    0x04,  /* Row 2: 00100 -> ··█·· */
+    0x00,  /* Row 3: 00000 -> ····· */
+    0x04,  /* Row 4: 00100 -> ··█·· */
 };
+
+/* Pattern for Idle mode - "I" (engine off)
+ * Visual representation:
+ *   ·███·
+ *   ··█··
+ *   ··█··
+ *   ··█··
+ *   ·███·
+ */
+const uint8_t LED_PATTERN_IDLE[5] = {
+    0x0E,  /* Row 0: 01110 -> ·███· */
+    0x04,  /* Row 1: 00100 -> ··█·· */
+    0x04,  /* Row 2: 00100 -> ··█·· */
+    0x04,  /* Row 3: 00100 -> ··█·· */
+    0x0E,  /* Row 4: 01110 -> ·███· */
+};
+
