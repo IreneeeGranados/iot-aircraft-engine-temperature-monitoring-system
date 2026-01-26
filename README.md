@@ -46,7 +46,146 @@ Watch the **LED Screen** on your micro:bit to see what's happening.
 
 ## 🖥️ Ground Control (Raspberry Pi)
 
-All the information sent by the micro:bit is received by a **Raspberry Pi** acting as a ground station.
+
+### Hardware
+- **BBC micro:bit v2**
+  - Runs Zephyr RTOS
+  - Simulates engine ITT and flight modes
+  - Sends telemetry via BLE
+- **Raspberry Pi**
+  - Receives BLE data
+  - Controls:
+    - Fan (PWM via pigpio)
+    - RGB LED
+  - Hosts a Flask web dashboard
+
+### Software Stack
+- Zephyr RTOS
+- BLE (GATT notifications)
+- Python 3
+- Flask
+- HTML / CSS / JavaScript
+- pigpio
+
+---
+
+### Flight Modes
+
+| Mode | Color | Description |
+|----|----|----|
+| IDLE | Blue | Engine OFF, natural cooling |
+| STARTUP | Yellow | Engine ignition, temperature ramp-up |
+| CRUISE | Green | Stable operation (550–620 °C) |
+| EMERGENCY | Red | Thermal runaway |
+| ALARM | Red | ITT ≥ 800 °C |
+
+Hot start probability in STARTUP mode: **15%**
+
+---
+
+### BLE Payload Format
+
+3-byte payload sent every second:
+
+- Byte 0–1: int16 ITT temperature (little-endian)
+- Byte 2: flight mode enum
+
+```
+0 = IDLE
+1 = STARTUP
+2 = CRUISE
+3 = EMERGENCY
+```
+
+---
+
+### Fan Control Logic
+
+| Condition | Fan Target |
+|--------|------------|
+| IDLE | 0% |
+| STARTUP | 100% |
+| CRUISE | 75% |
+| ITT ≥ 800 °C | Ramp down |
+| ITT ≥ 950 °C | 0% |
+
+Fan speed changes are **always ramped** (no instant jumps).
+
+---
+
+### LED Logic
+
+| State | Color |
+|----|----|
+| IDLE | Blue |
+| STARTUP | Yellow |
+| CRUISE | Green |
+| ALARM / EMERGENCY | Red |
+
+Temperature alarm overrides flight mode color.
+
+---
+
+### Installation (Raspberry Pi)
+
+Enable pigpio:
+```bash
+sudo systemctl enable pigpiod
+sudo systemctl start pigpiod
+```
+
+Create virtual environment:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+### Running
+
+```bash
+python server.py
+```
+
+Open browser:
+```
+http://<raspberry-pi-ip>:5000
+```
+
+---
+
+### Safe Shutdown
+
+Ctrl+C safely stops:
+- Flask server
+- BLE loop
+- Fan PWM
+- RGB LED
+
+No hardware remains active.
+
+---
+
+### File Structure
+
+```
+project/
+├──scripts/ 
+        ├── server.py
+        ├── fan_control.py
+        ├── rgb_led.py
+        ├── ble_client.py
+        ├── templates/
+        │   └── dashboard.html
+```
+
+---
 
 ### 🌈 Visual & Physical Feedback
 The Pi monitors the temperature and automatically controls hardware based on the engine state:
