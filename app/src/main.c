@@ -42,7 +42,7 @@
 #define HOT_START_PROBABILITY   15    /* 15% chance of hot start */
 
 /* Simulation step sizes (per second) */
-#define ITT_COOLING_STEP        5     /* °C per second during idle cooling */
+#define ITT_COOLING_STEP        20    /* °C per second during idle cooling */
 #define STARTUP_STEP            45    /* °C per second during startup */
 #define CRUISE_STEP             5     /* °C oscillation in cruise */
 #define EMERGENCY_STEP          35    /* °C per second during emergency */
@@ -185,12 +185,16 @@ static void on_button_press(button_id_t id, uint32_t ts_ms, void *ctx)
 
     switch (id) {
     case BUTTON_A:
-        /* Master On/Off Switch */
-        if (engine_on) {
-            /* Turn engine OFF */
+        if (current_mode == FLIGHT_MODE_EMERGENCY) {
+            /* Emergency Recovery: stay ON but switch to IDLE for cooling */
+            current_mode = FLIGHT_MODE_IDLE;
+            engine_on = true;
+            printk("Emergency Recovery -> Cooling down toward Cruise range\n");
+            led_matrix_show_raw(LED_PATTERN_IDLE);
+        } else if (engine_on) {
+            /* Normal Shutdown: switch OFF */
             engine_on = false;
             current_mode = FLIGHT_MODE_IDLE;
-            /* Keep current temperature for natural cooling */
             printk("Engine OFF -> IDLE (cooling down)\n");
             led_matrix_show_raw(LED_PATTERN_IDLE);
         } else {
@@ -308,6 +312,12 @@ int main(void)
         case FLIGHT_MODE_IDLE:
             itt_value = simulate_idle();
             printk("[IDLE] ITT: %d°C (cooling)\n", itt_value);
+            /* Auto-transition to CRUISE if recovering from Emergency */
+            if (engine_on && itt_value <= ITT_CRUISE_MAX) {
+                current_mode = FLIGHT_MODE_CRUISE;
+                printk("Recovery complete: Stable temperature reached. Mode: CRUISE\n");
+                led_matrix_show_raw(LED_PATTERN_CRUISE);
+            }
             break;
 
         case FLIGHT_MODE_STARTUP:

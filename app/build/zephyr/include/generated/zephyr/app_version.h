@@ -19,7 +19,7 @@
 #define APP_VERSION_EXTENDED_STRING  "1.0.0+0"
 #define APP_VERSION_TWEAK_STRING     "1.0.0+0"
 
-#define APP_BUILD_VERSION 3a328c89eb40
+#define APP_BUILD_VERSION cc8f2fa35f55
 
 
 #endif /* _APP_VERSION_H_ */
